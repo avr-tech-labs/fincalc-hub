@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinCalc Pro — Smart Financial & Investment Calculators</title>
+    <meta name="description" content="Free online financial calculators for SIP, Loan EMI, Taxes, PPF, FD, and Wealth planning. Instant, precise, and privacy-focused.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">⚡</span> FinCalc<span class="logo-accent">Pro</span>
+            </div>
+            <div class="nav-status">
+                <span class="status-dot"></span> 100% Free & Secure
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-badge">Smart Wealth Tools</div>
+        <h1>Plan Your Wealth with Precision</h1>
+        <p>Instant, accurate financial calculations for SIPs, Loans, Taxes, and Investments.</p>
+        
+        <!-- Live Filter / Search Box -->
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="toolSearch" onkeyup="filterTools()" placeholder="Search calculator (e.g., SIP, EMI, Tax, PPF)...">
+        </div>
+    </header>
+
+    <!-- Main Calculators Grid -->
+    <main class="container" id="toolsGrid">
+
+        <!-- 1. SIP Calculator -->
+        <section class="calc-card" data-title="sip calculator mutual funds investment">
+            <div class="card-badge">Popular</div>
+            <h2>1. SIP Calculator</h2>
+            <div class="input-group">
+                <label for="sipAmount">Monthly Investment (₹)</label>
+                <input type="number" id="sipAmount" value="5000">
+            </div>
+            <div class="input-group">
+                <label for="sipRate">Expected Return Rate (% p.a)</label>
+                <input type="number" id="sipRate" value="12">
+            </div>
+            <div class="input-group">
+                <label for="sipYears">Time Period (Years)</label>
+                <input type="number" id="sipYears" value="10">
+            </div>
+            <button onclick="calculateSIP()">Calculate Returns</button>
+            <div class="result-box" id="sipResult">
+                <p>Invested Amount <span><span id="sipInvested">₹0</span></span></p>
+                <p>Est. Returns <span><span id="sipReturns">₹0</span></span></p>
+                <p class="highlight">Total Value <span id="sipTotal">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 2. EMI Calculator -->
+        <section class="calc-card" data-title="loan emi calculator home car personal">
+            <div class="card-badge">Essential</div>
+            <h2>2. Loan EMI Calculator</h2>
+            <div class="input-group">
+                <label for="emiAmount">Loan Amount (₹)</label>
+                <input type="number" id="emiAmount" value="500000">
+            </div>
+            <div class="input-group">
+                <label for="emiRate">Interest Rate (% p.a)</label>
+                <input type="number" id="emiRate" value="9">
+            </div>
+            <div class="input-group">
+                <label for="emiYears">Tenure (Years)</label>
+                <input type="number" id="emiYears" value="5">
+            </div>
+            <button onclick="calculateEMI()">Calculate Monthly EMI</button>
+            <div class="result-box" id="emiResult">
+                <p>Total Interest <span><span id="emiInterest">₹0</span></span></p>
+                <p>Total Payment <span><span id="emiTotal">₹0</span></span></p>
+                <p class="highlight">Monthly EMI <span id="monthlyEMI">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 3. Compound Interest -->
+        <section class="calc-card" data-title="compound interest wealth investment">
+            <h2>3. Compound Interest</h2>
+            <div class="input-group">
+                <label for="ciAmount">Principal Amount (₹)</label>
+                <input type="number" id="ciAmount" value="100000">
+            </div>
+            <div class="input-group">
+                <label for="ciRate">Interest Rate (% p.a)</label>
+                <input type="number" id="ciRate" value="8">
+            </div>
+            <div class="input-group">
+                <label for="ciYears">Time Period (Years)</label>
+                <input type="number" id="ciYears" value="5">
+            </div>
+            <button onclick="calculateCI()">Calculate Interest</button>
+            <div class="result-box" id="ciResult">
+                <p>Interest Earned <span><span id="ciEarned">₹0</span></span></p>
+                <p class="highlight">Total Future Value <span id="ciTotal">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 4. GST Calculator -->
+        <section class="calc-card" data-title="gst tax calculator business">
+            <h2>4. GST Calculator</h2>
+            <div class="input-group">
+                <label for="gstAmount">Amount (₹)</label>
+                <input type="number" id="gstAmount" value="10000">
+            </div>
+            <div class="input-group">
+                <label for="gstRate">GST Rate (%)</label>
+                <input type="number" id="gstRate" value="18">
+            </div>
+            <button onclick="calculateGST()">Calculate GST</button>
+            <div class="result-box" id="gstResult">
+                <p>Base Amount <span><span id="gstBase">₹0</span></span></p>
+                <p>GST Amount <span><span id="gstTax">₹0</span></span></p>
+                <p class="highlight">Total (Incl. GST) <span id="gstTotal">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 5. Inflation Calculator -->
+        <section class="calc-card" data-title="inflation cost future value">
+            <h2>5. Inflation Calculator</h2>
+            <div class="input-group">
+                <label for="infAmount">Current Cost (₹)</label>
+                <input type="number" id="infAmount" value="50000">
+            </div>
+            <div class="input-group">
+                <label for="infRate">Expected Inflation (% p.a)</label>
+                <input type="number" id="infRate" value="6">
+            </div>
+            <div class="input-group">
+                <label for="infYears">Years in Future</label>
+                <input type="number" id="infYears" value="10">
+            </div>
+            <button onclick="calculateInflation()">Calculate Future Cost</button>
+            <div class="result-box" id="infResult">
+                <p class="highlight">Future Equivalent Cost <span id="infTotal">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 6. Discount Calculator -->
+        <section class="calc-card" data-title="discount shopping savings percentage">
+            <h2>6. Discount Calculator</h2>
+            <div class="input-group">
+                <label for="discPrice">Original Price (₹)</label>
+                <input type="number" id="discPrice" value="2000">
+            </div>
+            <div class="input-group">
+                <label for="discPercent">Discount (%)</label>
+                <input type="number" id="discPercent" value="20">
+            </div>
+            <button onclick="calculateDiscount()">Calculate Savings</button>
+            <div class="result-box" id="discResult">
+                <p>You Save <span><span id="discSavings">₹0</span></span></p>
+                <p class="highlight">Final Discounted Price <span id="discFinal">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 7. Simple Interest Calculator -->
+        <section class="calc-card" data-title="simple interest savings loan">
+            <h2>7. Simple Interest</h2>
+            <div class="input-group">
+                <label for="siAmount">Principal (₹)</label>
+                <input type="number" id="siAmount" value="50000">
+            </div>
+            <div class="input-group">
+                <label for="siRate">Interest Rate (% p.a)</label>
+                <input type="number" id="siRate" value="7">
+            </div>
+            <div class="input-group">
+                <label for="siYears">Time Period (Years)</label>
+                <input type="number" id="siYears" value="3">
+            </div>
+            <button onclick="calculateSI()">Calculate Interest</button>
+            <div class="result-box" id="siResult">
+                <p>Interest Earned <span><span id="siEarned">₹0</span></span></p>
+                <p class="highlight">Total Amount <span id="siTotal">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 8. PPF Calculator -->
+        <section class="calc-card" data-title="ppf public provident fund tax free savings">
+            <div class="card-badge">Tax-Free</div>
+            <h2>8. PPF Calculator</h2>
+            <div class="input-group">
+                <label for="ppfAmount">Yearly Investment (₹)</label>
+                <input type="number" id="ppfAmount" value="150000">
+            </div>
+            <div class="input-group">
+                <label for="ppfRate">Current Interest Rate (%)</label>
+                <input type="number" id="ppfRate" value="7.1">
+            </div>
+            <div class="input-group">
+                <label for="ppfYears">Tenure (Min 15 Years)</label>
+                <input type="number" id="ppfYears" value="15">
+            </div>
+            <button onclick="calculatePPF()">Calculate PPF Value</button>
+            <div class="result-box" id="ppfResult">
+                <p>Total Invested <span><span id="ppfInvested">₹0</span></span></p>
+                <p>Total Interest <span><span id="ppfInterest">₹0</span></span></p>
+                <p class="highlight">Maturity Value <span id="ppfTotal">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 9. FD Calculator -->
+        <section class="calc-card" data-title="fd fixed deposit bank interest">
+            <h2>9. Fixed Deposit (FD)</h2>
+            <div class="input-group">
+                <label for="fdAmount">FD Principal (₹)</label>
+                <input type="number" id="fdAmount" value="100000">
+            </div>
+            <div class="input-group">
+                <label for="fdRate">FD Interest Rate (%)</label>
+                <input type="number" id="fdRate" value="6.5">
+            </div>
+            <div class="input-group">
+                <label for="fdYears">Tenure (Years)</label>
+                <input type="number" id="fdYears" value="5">
+            </div>
+            <button onclick="calculateFD()">Calculate FD Maturity</button>
+            <div class="result-box" id="fdResult">
+                <p>Interest Earned <span><span id="fdInterest">₹0</span></span></p>
+                <p class="highlight">Maturity Amount <span id="fdTotal">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 10. RD Calculator -->
+        <section class="calc-card" data-title="rd recurring deposit monthly savings">
+            <h2>10. Recurring Deposit (RD)</h2>
+            <div class="input-group">
+                <label for="rdAmount">Monthly Deposit (₹)</label>
+                <input type="number" id="rdAmount" value="3000">
+            </div>
+            <div class="input-group">
+                <label for="rdRate">Interest Rate (% p.a)</label>
+                <input type="number" id="rdRate" value="6.8">
+            </div>
+            <div class="input-group">
+                <label for="rdMonths">Tenure (Months)</label>
+                <input type="number" id="rdMonths" value="36">
+            </div>
+            <button onclick="calculateRD()">Calculate RD Maturity</button>
+            <div class="result-box" id="rdResult">
+                <p>Total Invested <span><span id="rdInvested">₹0</span></span></p>
+                <p>Est. Interest <span><span id="rdInterest">₹0</span></span></p>
+                <p class="highlight">Maturity Amount <span id="rdTotal">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 11. SWP Calculator -->
+        <section class="calc-card" data-title="swp systematic withdrawal plan mutual funds">
+            <h2>11. SWP Calculator</h2>
+            <div class="input-group">
+                <label for="swpInvestment">Total Corpus (₹)</label>
+                <input type="number" id="swpInvestment" value="1000000">
+            </div>
+            <div class="input-group">
+                <label for="swpWithdrawal">Monthly Withdrawal (₹)</label>
+                <input type="number" id="swpWithdrawal" value="8000">
+            </div>
+            <div class="input-group">
+                <label for="swpRate">Expected Return Rate (%)</label>
+                <input type="number" id="swpRate" value="8">
+            </div>
+            <div class="input-group">
+                <label for="swpYears">Years</label>
+                <input type="number" id="swpYears" value="5">
+            </div>
+            <button onclick="calculateSWP()">Calculate SWP</button>
+            <div class="result-box" id="swpResult">
+                <p>Total Withdrawn <span><span id="swpWithdrawn">₹0</span></span></p>
+                <p class="highlight">Remaining Balance <span id="swpBalance">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 12. NPS Calculator -->
+        <section class="calc-card" data-title="nps national pension system retirement scheme">
+            <h2>12. NPS Pension Calculator</h2>
+            <div class="input-group">
+                <label for="npsAmount">Monthly Contribution (₹)</label>
+                <input type="number" id="npsAmount" value="5000">
+            </div>
+            <div class="input-group">
+                <label for="npsRate">Expected Return (%)</label>
+                <input type="number" id="npsRate" value="10">
+            </div>
+            <div class="input-group">
+                <label for="npsAge">Current Age</label>
+                <input type="number" id="npsAge" value="25">
+            </div>
+            <button onclick="calculateNPS()">Calculate Pension Corpus</button>
+            <div class="result-box" id="npsResult">
+                <p>Total Invested <span><span id="npsInvested">₹0</span></span></p>
+                <p class="highlight">Retirement Corpus (Age 60) <span id="npsCorpus">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 13. Gratuity Calculator -->
+        <section class="calc-card" data-title="gratuity employment salary tenure">
+            <h2>13. Gratuity Calculator</h2>
+            <div class="input-group">
+                <label for="gratSalary">Basic Salary + DA (₹)</label>
+                <input type="number" id="gratSalary" value="50000">
+            </div>
+            <div class="input-group">
+                <label for="gratTenure">Years of Service (Min 5)</label>
+                <input type="number" id="gratTenure" value="7">
+            </div>
+            <button onclick="calculateGratuity()">Calculate Gratuity</button>
+            <div class="result-box" id="gratResult">
+                <p class="highlight">Payable Gratuity <span id="gratTotal">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 14. Income Tax Estimator -->
+        <section class="calc-card" data-title="income tax estimator new regime tax slab">
+            <div class="card-badge">Updated</div>
+            <h2>14. Income Tax (New Regime)</h2>
+            <div class="input-group">
+                <label for="taxIncome">Gross Annual Income (₹)</label>
+                <input type="number" id="taxIncome" value="900000">
+            </div>
+            <button onclick="calculateTax()">Estimate Tax</button>
+            <div class="result-box" id="taxResult">
+                <p>Taxable (After Std Deduct) <span><span id="taxableIncome">₹0</span></span></p>
+                <p class="highlight">Estimated Tax Payable <span id="taxPayable">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 15. Crypto Profit / Loss Calculator -->
+        <section class="calc-card" data-title="crypto bitcoin profit loss trading">
+            <h2>15. Crypto Profit/Loss</h2>
+            <div class="input-group">
+                <label for="cryptoBuy">Buy Price (₹)</label>
+                <input type="number" id="cryptoBuy" value="50000">
+            </div>
+            <div class="input-group">
+                <label for="cryptoSell">Sell Price (₹)</label>
+                <input type="number" id="cryptoSell" value="75000">
+            </div>
+            <div class="input-group">
+                <label for="cryptoQty">Quantity</label>
+                <input type="number" id="cryptoQty" value="2">
+            </div>
+            <button onclick="calculateCrypto()">Calculate P&L</button>
+            <div class="result-box" id="cryptoResult">
+                <p>Total Investment <span><span id="cryptoInvestment">₹0</span></span></p>
+                <p class="highlight">Net Profit/Loss <span id="cryptoProfit">₹0</span></p>
+            </div>
+        </section>
+
+        <!-- 16. Break-Even Calculator -->
+        <section class="calc-card" data-title="break even point business unit sales profit">
+            <h2>16. Business Break-Even</h2>
+            <div class="input-group">
+                <label for="fixedCost">Fixed Costs (₹)</label>
+                <input type="number" id="fixedCost" value="100000">
+            </div>
+            <div class="input-group">
+                <label for="priceUnit">Price Per Unit (₹)</label>
+                <input type="number" id="priceUnit" value="500">
+            </div>
+            <div class="input-group">
+                <label for="variableCost">Variable Cost / Unit (₹)</label>
+                <input type="number" id="variableCost" value="300">
+            </div>
+            <button onclick="calculateBreakEven()">Calculate Units</button>
+            <div class="result-box" id="beResult">
+                <p class="highlight">Break-Even Sales Target <span id="beUnits">0 Units</span></p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer for Professional & AdSense Compliance -->
+    <footer>
+        <div class="footer-container">
+            <p>&copy; 2026 FinCalc Pro. All calculations are for estimation purposes.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Search / Filter Script Addition -->
+    <script>
+        function filterTools() {
+            let input = document.getElementById('toolSearch').value.toLowerCase();
+            let cards = document.getElementsByClassName('calc-card');
+
+            for (let i = 0; i < cards.length; i++) {
+                let title = cards[i].getAttribute('data-title');
+                if (title.toLowerCase().includes(input)) {
+                    cards[i].style.display = "block";
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
