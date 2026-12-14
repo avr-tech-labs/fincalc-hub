@@ -1,7 +1,7 @@
 :root {
   --bg-body: #030712;
-  --bg-surface: rgba(11, 18, 33, 0.82);
-  --bg-elevated: rgba(20, 30, 51, 0.65);
+  --bg-surface: rgba(11, 18, 33, 0.84);
+  --bg-elevated: rgba(20, 30, 51, 0.68);
   --bg-input: #070d19;
   --primary: #06b6d4;
   --primary-dark: #0284c7;
@@ -45,6 +45,91 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   transition: background 0.35s ease, color 0.35s ease;
+}
+
+/* Entrance Welcome Voice Splash Screen */
+.welcome-splash {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 7, 18, 0.95);
+  backdrop-filter: blur(28px);
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  cursor: pointer;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.welcome-splash.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 42px 32px;
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 25px 60px rgba(6, 182, 212, 0.28);
+  animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.92) translateY(15px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.splash-logo {
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  display: grid;
+  place-items: center;
+  font-size: 1.9rem;
+  box-shadow: 0 10px 25px var(--primary-glow);
+}
+
+.splash-card h1 {
+  font-size: 1.9rem;
+  font-weight: 800;
+  margin: 12px 0 10px;
+}
+
+.splash-card h1 span {
+  color: var(--primary-light);
+}
+
+.splash-card p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-style: italic;
+  margin-bottom: 26px;
+  line-height: 1.6;
+}
+
+.splash-btn {
+  width: 100%;
+  padding: 14px 24px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  font-size: 1.02rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 25px var(--primary-glow);
+  transition: transform 0.2s ease;
+}
+
+.splash-btn:hover {
+  transform: translateY(-2px);
 }
 
 /* Ambient Glowing Background */
@@ -506,7 +591,6 @@ input[type="range"]::-webkit-slider-thumb {
 }
 .sci-btn:hover { background: var(--primary); color: #030712; }
 .sci-btn.op { color: var(--amber); }
-.sci-btn.eq { background: var(--primary); color: #030712; grid-column: span 2; }
 
 .input-footer-actions {
   display: flex;
@@ -572,6 +656,7 @@ input[type="range"]::-webkit-slider-thumb {
   cursor: pointer;
 }
 .glass-chip:hover { background: rgba(255, 255, 255, 0.35); }
+.whatsapp-chip { background: rgba(16, 185, 129, 0.35); border-color: rgba(16, 185, 129, 0.6); }
 
 .res-value-display {
   font-size: 2.25rem;
@@ -685,4 +770,10 @@ input[type="range"]::-webkit-slider-thumb {
   .overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 100; }
   .overlay.show { display: block; }
   .navbar, .hero-strip, .content-area, .site-footer { padding-left: 16px; padding-right: 16px; }
+  .res-value-display { font-size: 1.85rem; }
+}
+
+@media print {
+  .welcome-splash, .sidebar, .navbar, .hero-strip, .input-footer-actions, .res-tools, .site-footer { display: none !important; }
+  body { background: white; color: black; }
 }
