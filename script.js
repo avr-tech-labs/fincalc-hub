@@ -1,10 +1,14 @@
 let currentCurrency = 'INR';
 let currentToolIndex = 0;
 let chartInstance = null;
-let sciExpr = "";
+let voiceEnabled = true;
+let entranceSpoken = false;
 let savedFavs = JSON.parse(localStorage.getItem('avr_30_favs') || '[1, 4, 8, 11, 16, 23]');
 let calcHistory = JSON.parse(localStorage.getItem('avr_30_history') || '[]');
 let lastCalculatedSummary = { tool: '', label: '', value: '', details: '' };
+
+const HEARTFELT_WELCOME =
+  "Welcome to FinCalc 30, crafted with care by AVR Tech Labs. May every calculation bring clarity, confidence, and prosperity to your journey. Let's begin!";
 
 // ALL 30 TOOLS ACROSS 4 PHASES (Every numeric input starts at 0)
 const TOOLS_CONFIG = [
@@ -49,7 +53,7 @@ const TOOLS_CONFIG = [
   {
     id: 2, phase: "phase1", phaseTitle: "Phase 1: Core MVP", icon: "🎂", name: "Age Calculator",
     keywords: "age dob birthday years months days",
-    desc: "Calculate exact age in Years, Months, Days, and upcoming birthday countdown.",
+    desc: "Calculate exact age in Years, Months, Days, and total days lived.",
     inputs: [
       { id: "dob", label: "Select Date of Birth", type: "date", val: "" }
     ],
@@ -75,7 +79,7 @@ const TOOLS_CONFIG = [
   {
     id: 3, phase: "phase1", phaseTitle: "Phase 1: Core MVP", icon: "➗", name: "Percentage Calculator",
     keywords: "percentage marks ratio part whole",
-    desc: "Find X% of Y, or calculate what percentage one number is of another.",
+    desc: "Find X% of Y, or calculate percentage additions and remainders.",
     inputs: [
       { id: "pct", label: "Percentage (%)", min: 0, max: 100, step: 0.5, val: 0, suffix: "%" },
       { id: "num", label: "Of Total Value", min: 0, max: 1000000, step: 10, val: 0, suffix: "" }
@@ -95,7 +99,7 @@ const TOOLS_CONFIG = [
   {
     id: 4, phase: "phase1", phaseTitle: "Phase 1: Core MVP", icon: "🏷️", name: "GST Calculator",
     keywords: "gst inclusive exclusive cgst sgst invoice tax",
-    desc: "Calculate both GST Exclusive (Add GST) and GST Inclusive (Remove GST).",
+    desc: "Calculate both GST Exclusive (Add GST) and GST Inclusive (Extract GST).",
     inputs: [
       {
         id: "mode", label: "Calculation Type", type: "select", val: "excl",
@@ -287,7 +291,6 @@ const TOOLS_CONFIG = [
       if (v.p <= 0 || v.m <= 0) return emptyState("Total Interest", fmt(0), "Enter principal, rate & months");
       let interest = 0;
       if (v.mode === "village") {
-        // e.g., ₹2 interest = 2% per month
         interest = (v.p / 100) * v.r * v.m;
       } else if (v.mode === "simple") {
         interest = (v.p * v.r * (v.m / 12)) / 100;
@@ -395,7 +398,6 @@ const TOOLS_CONFIG = [
     ],
     calc: (v, fmt) => {
       if (v.inc <= 0) return emptyState("Recommended Tax", fmt(0), "Enter annual income");
-      // Simplified New Regime vs Old Regime comparison
       const newTaxable = Math.max(0, v.inc - 75000);
       let newTax = 0;
       if (newTaxable > 700000) {
@@ -426,17 +428,17 @@ const TOOLS_CONFIG = [
     desc: "Project long-term tax-free PPF / EPF retirement corpus.",
     inputs: [
       { id: "yrInv", label: "Yearly Contribution", min: 0, max: 500000, step: 5000, val: 0, isCurr: true },
-      { id: "r", label: "Interest Rate (%)", min: 0, max: 12, step: 0.1, val: 7.1, suffix: "%" },
+      { id: "r", label: "Interest Rate (%)", min: 0, max: 12, step: 0.1, val: 0, suffix: "%" },
       { id: "t", label: "Years (Min 15 for PPF)", min: 0, max: 40, step: 1, val: 0, suffix: "Yrs" }
     ],
     calc: (v, fmt) => {
-      if (v.yrInv <= 0 || v.t <= 0) return emptyState("Maturity Corpus", fmt(0), "Enter yearly deposit & tenure");
+      if (v.yrInv <= 0 || v.t <= 0) return emptyState("Maturity Corpus", fmt(0), "Enter yearly deposit, rate & tenure");
       const r = v.r / 100;
       const mat = r === 0 ? v.yrInv * v.t : v.yrInv * ((Math.pow(1 + r, v.t) - 1) / r) * (1 + r);
       const invested = v.yrInv * v.t;
       return {
         primaryLabel: "Retirement Maturity Value", primaryValue: fmt(mat),
-        subtext: `Tax-free interest gained: ${fmt(mat - invested)}`,
+        subtext: `Interest gained: ${fmt(mat - invested)}`,
         stats: [
           { label: "Total Deposited", val: fmt(invested) },
           { label: "Interest Earned", val: fmt(mat - invested) }
@@ -465,7 +467,6 @@ const TOOLS_CONFIG = [
       { id: "val", label: "Land Area Value", min: 0, max: 100000, step: 1, val: 0, suffix: "" }
     ],
     calc: (v) => {
-      // Convert everything to Sq. Feet first (1 Acre = 43560 sq ft, 1 Cent = 435.6 sq ft, 1 Sq Yard = 9 sq ft, 1 Gunta = 1089 sq ft)
       let sqft = 0;
       if (v.fromUnit === "cents") sqft = v.val * 435.6;
       else if (v.fromUnit === "acres") sqft = v.val * 43560;
@@ -596,9 +597,8 @@ const TOOLS_CONFIG = [
     calc: (v) => {
       if (v.sqft <= 0) return emptyState("Material Needed", "0 Liters / 0 Boxes", "Enter area in Sq. Feet");
       const coats = Math.max(1, v.coats);
-      // 1 Liter covers ~120 sq ft per coat; 1 Tile box covers ~16 sq ft
       const paintLiters = (v.sqft * coats) / 120;
-      const tileBoxes = Math.ceil((v.sqft * 1.1) / 16); // 10% wastage buffer
+      const tileBoxes = Math.ceil((v.sqft * 1.1) / 16);
       return {
         primaryLabel: "Paint / Tiles Needed", primaryValue: `${paintLiters.toFixed(1)} L Paint`,
         subtext: `Or ~${tileBoxes} Tile Boxes (16 sq.ft/box with 10% extra)`,
@@ -617,16 +617,17 @@ const TOOLS_CONFIG = [
     desc: "Convert college CGPA (10-point scale) to exact Percentage.",
     inputs: [
       { id: "cgpa", label: "Your CGPA (Out of 10)", min: 0, max: 10, step: 0.05, val: 0, suffix: "CGPA" },
-      { id: "mult", label: "Multiplier (9.5 or 10)", min: 0, max: 10, step: 0.5, val: 9.5, suffix: "x" }
+      { id: "mult", label: "Multiplier (9.5 or 10)", min: 0, max: 10, step: 0.5, val: 0, suffix: "x" }
     ],
     calc: (v) => {
-      const pct = Math.min(100, v.cgpa * v.mult);
+      const mult = v.mult > 0 ? v.mult : 9.5;
+      const pct = Math.min(100, v.cgpa * mult);
       return {
         primaryLabel: "Equivalent Percentage", primaryValue: pct.toFixed(2) + "%",
         subtext: pct >= 75 ? "First Class with Distinction 🌟" : pct >= 60 ? "First Class ✅" : "Enter CGPA to view grade",
         stats: [
           { label: "CGPA", val: v.cgpa.toFixed(2) },
-          { label: "Scale Factor", val: v.mult + "x" }
+          { label: "Scale Factor", val: mult + "x" }
         ]
       };
     }
@@ -693,7 +694,7 @@ const TOOLS_CONFIG = [
     calc: (v) => {
       if (!v.lmp) return emptyState("Estimated Due Date", "Select LMP Date", "Choose date to calculate due date");
       const lmp = new Date(v.lmp);
-      const due = new Date(lmp.getTime() + 280 * 86400000); // +280 days (40 weeks)
+      const due = new Date(lmp.getTime() + 280 * 86400000);
       const weeksDone = Math.max(0, Math.floor((new Date() - lmp) / (7 * 86400000)));
       return {
         primaryLabel: "Estimated Due Date", primaryValue: due.toDateString(),
@@ -759,14 +760,13 @@ const TOOLS_CONFIG = [
     keywords: "scientific calculator math sin cos tan log sqrt",
     desc: "Quick math & scientific expression calculator right inside your browser.",
     inputs: [
-      { id: "expr", label: "Math Expression (e.g., 25*4 + Math.sqrt(144))", type: "text", val: "" }
+      { id: "expr", label: "Math Expression (e.g., 25*4 + sqrt(144))", type: "text", val: "" }
     ],
     calc: (v) => {
       const raw = (v.expr || "").trim();
       if (!raw) return emptyState("Calculator Result", "0", "Type an expression or click buttons below");
-      let ans = "Invalid";
+      let ans = "Typing...";
       try {
-        // Safe math evaluation
         const sanitized = raw.replace(/sin/g, 'Math.sin').replace(/cos/g, 'Math.cos').replace(/tan/g, 'Math.tan').replace(/sqrt/g, 'Math.sqrt').replace(/\^/g, '**');
         const evalRes = Function(`"use strict"; return (${sanitized})`)();
         ans = Number.isFinite(evalRes) ? Number(evalRes.toFixed(6)).toString() : "Error";
@@ -784,7 +784,7 @@ const TOOLS_CONFIG = [
   {
     id: 29, phase: "phase4", phaseTitle: "Phase 4: Students & Smart", icon: "⏱️", name: "Work Hours & Overtime Pay",
     keywords: "work hours overtime pay hourly wage shift salary",
-    desc: "Calculate regular wages plus 1.5x/2x overtime pay for freelancers & shift workers.",
+    desc: "Calculate regular wages plus 1.5x overtime pay for freelancers & shift workers.",
     inputs: [
       { id: "rate", label: "Hourly Pay Rate", min: 0, max: 5000, step: 50, val: 0, isCurr: true },
       { id: "reg", label: "Regular Hours Worked", min: 0, max: 300, step: 1, val: 0, suffix: "Hrs" },
@@ -1011,7 +1011,6 @@ function loadTool(index) {
     }
   });
 
-  // Add quick keypad if Scientific Calculator (#28) is active
   if (tool.id === 28) {
     html += `
       <div class="sci-grid">
@@ -1234,6 +1233,66 @@ function toggleScheduleTable() {
   const hidden = wrap.style.display === 'none';
   wrap.style.display = hidden ? 'block' : 'none';
   btn.innerText = hidden ? 'Hide Table ▲' : 'Show Table ▼';
+}
+
+// ================= HEARTFELT ENTRANCE VOICE ENGINE =================
+function speakAnnouncement(text) {
+  if (!voiceEnabled || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voices = window.speechSynthesis.getVoices();
+
+  const preferredVoice = voices.find(v =>
+    v.lang.includes('en-IN') || v.name.includes('Natural') || v.name.includes('Google')
+  );
+  if (preferredVoice) utterance.voice = preferredVoice;
+
+  utterance.lang = 'en-IN';
+  utterance.rate = 0.93;
+  utterance.pitch = 1.03;
+  window.speechSynthesis.speak(utterance);
+}
+
+function triggerEntranceVoice() {
+  const splash = document.getElementById('welcomeSplash');
+  if (splash) splash.classList.add('hidden');
+
+  if (!entranceSpoken) {
+    entranceSpoken = true;
+    speakAnnouncement(HEARTFELT_WELCOME);
+  }
+}
+
+window.speechSynthesis.onvoiceschanged = () => {
+  window.speechSynthesis.getVoices();
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    if (!entranceSpoken && 'speechSynthesis' in window) {
+      const testUtterance = new SpeechSynthesisUtterance(HEARTFELT_WELCOME);
+      testUtterance.lang = 'en-IN';
+      testUtterance.rate = 0.93;
+      testUtterance.pitch = 1.03;
+      testUtterance.onstart = () => {
+        entranceSpoken = true;
+        const splash = document.getElementById('welcomeSplash');
+        if (splash) splash.classList.add('hidden');
+      };
+      window.speechSynthesis.speak(testUtterance);
+    }
+  }, 400);
+});
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = document.getElementById('voiceToggle');
+  btn.innerText = voiceEnabled ? '🔊' : '🔇';
+  if (!voiceEnabled && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  showToast(voiceEnabled ? '🔊 Voice Assistant On' : '🔇 Voice Muted');
 }
 
 document.addEventListener('keydown', (e) => {
