@@ -3,12 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FinCalc Hub 30 | AVR Tech Labs — Smart Financial & Daily Suite</title>
+  <title>FinCalc 30 | AVR Tech Labs — Smart Financial & Daily Utility Suite</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+  <!-- Entrance Welcome Voice Overlay -->
+  <div class="welcome-splash" id="welcomeSplash" onclick="triggerEntranceVoice()">
+    <div class="splash-card">
+      <div class="splash-logo">⚡</div>
+      <span class="avr-badge">AVR TECH LABS</span>
+      <h1>Welcome to FinCalc <span>30</span></h1>
+      <p>"May every calculation bring clarity, confidence, and prosperity to your journey."</p>
+      <button class="splash-btn" onclick="triggerEntranceVoice()">
+        ✨ Let's Begin
+      </button>
+    </div>
+  </div>
 
   <!-- Animated Ambient Orbs -->
   <div class="ambient-bg">
@@ -96,7 +109,12 @@
         <button class="nav-pill" id="currencyToggle" onclick="toggleCurrency()">
           <strong>₹</strong> <span class="hide-sm">INR</span>
         </button>
-        <button class="nav-pill" id="themeToggle" onclick="toggleTheme()">🌙</button>
+        <button class="nav-pill" id="voiceToggle" onclick="toggleVoice()" title="Voice Announcement On/Off">
+          🔊
+        </button>
+        <button class="nav-pill" id="themeToggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode">
+          🌙
+        </button>
       </div>
     </header>
 
@@ -105,7 +123,7 @@
       <div class="hero-brand-line">
         <span class="live-dot"></span>
         <span><strong>AVR Tech Labs</strong> All-in-One Suite</span>
-        <span class="cat-pill-mini" id="activeCategoryBadge">Phase 1 • MVP Core</span>
+        <span class="cat-pill-mini" id="activeCategoryBadge">Phase 1: Core MVP</span>
       </div>
       <div class="quick-jump" id="quickJumpChips"></div>
     </section>
