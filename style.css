@@ -761,17 +761,180 @@ input[type="range"]::-webkit-slider-thumb {
 .toast.show { transform: translateY(0); opacity: 1; }
 .mobile-only { display: none; }
 
-@media (max-width: 980px) { .calc-grid { grid-template-columns: 1fr; } }
+/* ================= MOBILE RESPONSIVE FIX (CLEAN APP-LIKE UI) ================= */
 @media (max-width: 768px) {
-  .sidebar { position: fixed; left: 0; transform: translateX(-100%); }
-  .sidebar.open { transform: translateX(0); }
+  body {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  .workspace {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    width: 82%;
+    max-width: 310px;
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
   .mobile-only { display: flex; }
   .hide-sm { display: none; }
-  .overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 100; }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 100;
+  }
   .overlay.show { display: block; }
-  .navbar, .hero-strip, .content-area, .site-footer { padding-left: 16px; padding-right: 16px; }
-  .res-value-display { font-size: 1.85rem; }
+
+  /* 1. Two-Row Clean Mobile Navbar (No Squeezing!) */
+  .navbar {
+    height: auto;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .nav-left {
+    order: 2;
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .nav-right {
+    order: 1;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  /* Move Menu Button to Top-Left next to action icons */
+  .navbar .mobile-only {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+  }
+
+  .fav-toggle-btn, .nav-pill, .icon-btn {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    border-radius: 9px;
+  }
+
+  /* 2. Single-Line Horizontal Swipe for Quick Tools (Saves vertical space) */
+  .hero-strip {
+    padding: 10px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .hero-brand-line {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 0.78rem;
+  }
+
+  .quick-jump {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .quick-jump::-webkit-scrollbar { display: none; }
+
+  .quick-chip {
+    flex-shrink: 0;
+    font-size: 0.74rem;
+    padding: 5px 10px;
+  }
+
+  /* 3. Compact Cards & Proper Input Widths */
+  .content-area {
+    padding: 14px;
+  }
+
+  .calc-grid {
+    gap: 16px;
+  }
+
+  .glass-card {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+
+  .tool-header {
+    margin-bottom: 16px;
+  }
+
+  .tool-header h1 {
+    font-size: 1.28rem;
+  }
+
+  .tool-header p {
+    font-size: 0.82rem;
+  }
+
+  .control-top label {
+    font-size: 0.82rem;
+  }
+
+  .val-box {
+    padding: 5px 9px;
+  }
+
+  .val-box input {
+    width: 78px;
+    font-size: 0.9rem;
+  }
+
+  .hero-result-card {
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
+
+  .res-value-display {
+    font-size: 1.75rem;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .metric-card {
+    padding: 12px;
+  }
+
+  .metric-card strong {
+    font-size: 0.92rem;
+  }
+
+  .history-drawer {
+    width: 88%;
+    max-width: 340px;
+  }
+
+  .site-footer {
+    padding: 14px;
+    text-align: center;
+    justify-content: center;
+    font-size: 0.76rem;
+  }
 }
+
 
 @media print {
   .welcome-splash, .sidebar, .navbar, .hero-strip, .input-footer-actions, .res-tools, .site-footer { display: none !important; }
