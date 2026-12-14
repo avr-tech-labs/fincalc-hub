@@ -762,6 +762,19 @@ input[type="range"]::-webkit-slider-thumb {
 .mobile-only { display: none; }
 
 /* ================= MOBILE RESPONSIVE FIX (CLEAN APP-LIKE UI) ================= */
+@media (max-width: 980px) {
+  .calc-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 18px;
+  }
+  .input-section, .output-column {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
 @media (max-width: 768px) {
   body {
     overflow-x: hidden;
@@ -797,7 +810,7 @@ input[type="range"]::-webkit-slider-thumb {
   }
   .overlay.show { display: block; }
 
-  /* 1. Two-Row Clean Mobile Navbar (No Squeezing!) */
+  /* Two-Row Clean Mobile Navbar */
   .navbar {
     height: auto;
     padding: 10px 14px;
@@ -818,7 +831,6 @@ input[type="range"]::-webkit-slider-thumb {
     gap: 6px;
   }
 
-  /* Move Menu Button to Top-Left next to action icons */
   .navbar .mobile-only {
     position: absolute;
     top: 10px;
@@ -831,7 +843,7 @@ input[type="range"]::-webkit-slider-thumb {
     border-radius: 9px;
   }
 
-  /* 2. Single-Line Horizontal Swipe for Quick Tools (Saves vertical space) */
+  /* Single-Line Horizontal Swipe for Quick Tools */
   .hero-strip {
     padding: 10px 14px;
     flex-direction: column;
@@ -861,13 +873,21 @@ input[type="range"]::-webkit-slider-thumb {
     padding: 5px 10px;
   }
 
-  /* 3. Compact Cards & Proper Input Widths */
+  /* Compact Cards & Proper Input Widths */
   .content-area {
     padding: 14px;
   }
 
   .calc-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
     gap: 16px;
+  }
+
+  .input-section, .output-column {
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
   .glass-card {
@@ -896,7 +916,7 @@ input[type="range"]::-webkit-slider-thumb {
   }
 
   .val-box input {
-    width: 78px;
+    width: 82px;
     font-size: 0.9rem;
   }
 
@@ -934,7 +954,6 @@ input[type="range"]::-webkit-slider-thumb {
     font-size: 0.76rem;
   }
 }
-
 
 @media print {
   .welcome-splash, .sidebar, .navbar, .hero-strip, .input-footer-actions, .res-tools, .site-footer { display: none !important; }
